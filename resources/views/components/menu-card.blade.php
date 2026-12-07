@@ -15,8 +15,8 @@
         <p class="t-badge mt-5 tracking-[.14em] text-brand-600">{{ $item->subcategoryLabel() ?: $item->categoryLabel() }}</p>
     @endif
     <h3 @class(['t-h3', 'mt-3' => $showCategory, 'mt-6' => ! $showCategory, 'text-brand-50' => $dark, 'text-ink-900' => ! $dark])>{{ $item->name }}</h3>
-    @if ($item->description)
-        <p @class(['t-body-sm mt-3', 'text-brand-50' => $dark, 'text-ink-600' => ! $dark])>{{ $item->description }}</p>
+    @if ($item->descriptionText())
+        <p @class(['t-body-sm mt-3', 'text-brand-50' => $dark, 'text-ink-600' => ! $dark])>{{ $item->descriptionText() }}</p>
     @endif
     @if ($item->priceLabel())
         <p @class(['t-body-lg mt-6', 'text-brand-300' => $dark, 'text-ink-900' => ! $dark])>{{ $item->priceLabel() }}</p>

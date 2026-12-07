@@ -9,7 +9,7 @@
 @php
     $chip = 't-button border border-line bg-white px-6 py-4 text-ink-600 transition-colors hover:border-brand-600 aria-pressed:border-brand-600 aria-pressed:bg-brand-600 aria-pressed:text-white';
     $fill = fn (string $t) => Site::fill($t, ['cabang' => $branchCount]);
-    $hasAny = $cards->isNotEmpty() || $list->isNotEmpty();
+    $hasAny = $best->isNotEmpty() || $cards->isNotEmpty() || $list->isNotEmpty();
 @endphp
 
 {{-- Ikon cabai (dipakai berulang lewat <use>, tanpa berkas tambahan) --}}
@@ -54,10 +54,30 @@
             @endif
         @endif
 
-        {{-- MENU ANDALAN (kartu bergambar) --}}
+        {{-- MENU ANDALAN = menu berlabel (Terlaris/Baru): disorot di paling atas (panel hijau tua). --}}
+        @if ($best->isNotEmpty())
+            @php
+                $bestLabels = $best->pluck('badge')->unique()->values();
+                $bestTag = $bestLabels->count() > 1 ? 'Terlaris & Baru' : $bestLabels->first();
+            @endphp
+            <div class="-mx-5 mt-14 bg-brand-900 px-5 py-12 text-brand-50 md:-mx-8 md:px-8 lg:mx-0 lg:px-12 lg:py-16" data-section="terlaris">
+                <p class="t-badge inline-block bg-crab px-3 py-2 tracking-[.14em] text-white">{{ $bestTag }}</p>
+                <h3 class="t-h3 mt-5 text-white">{{ Site::text('menu.featured_title') }}</h3>
+                <div class="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4 lg:gap-x-6">
+                    @foreach ($best as $index => $item)
+                        <div data-item data-kind="best" data-category="{{ $item->category }}" data-sub="{{ $item->subcategory }}">
+                            <x-menu-card :item="$item" :number="$index + 1" :show-category="true" :dark="true" />
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        {{-- MENU PLATING (menu yang punya foto plating) --}}
         @if ($cards->isNotEmpty())
-            <div class="mt-14" data-section="andalan">
-                <h3 class="t-h3">{{ Site::text('menu.featured_title') }}</h3>
+            <div class="mt-14" data-section="plating">
+                <h3 class="t-h3">Menu plating</h3>
+                <p class="t-body-sm mt-3 text-ink-600">Hidangan Muphus dengan tampilan plating.</p>
                 <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4 lg:gap-x-6">
                     @foreach ($cards as $index => $item)
                         <div data-item data-kind="card" data-category="{{ $item->category }}" data-sub="{{ $item->subcategory }}">
@@ -71,7 +91,7 @@
             </div>
         @endif
 
-        {{-- DAFTAR MENU LENGKAP --}}
+        {{-- MENU LENGKAP: semua menu yang punya kategori --}}
         @if ($list->isNotEmpty())
             <div class="mt-20 scroll-mt-24" id="daftar-lengkap" data-section="daftar">
                 <h3 class="t-h3">{{ Site::text('menu.list_title') }}</h3>
@@ -84,10 +104,12 @@
                     @foreach ($list as $group)
                         <details class="group border border-line bg-white" data-item data-kind="list" data-detail
                                  data-category="{{ $group->category }}" data-sub="{{ $group->subcategory }}">
+                            @php $thumb = $group->thumbnailPath(); @endphp
                             <summary class="flex cursor-pointer list-none items-center gap-4 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
-                                <span class="relative h-20 w-20 shrink-0 overflow-hidden border border-line bg-paper sm:h-24 sm:w-24">
-                                    @if ($group->image_path)
-                                        <x-photo :path="$group->image_path" :alt="$group->name" sizes="96px" class="h-full w-full object-cover" />
+                                <span class="relative h-20 w-20 shrink-0 overflow-hidden border border-line bg-paper sm:h-24 sm:w-24"
+                                      @if ($thumb) data-lightbox="{{ asset('storage/' . $thumb) }}" data-alt="{{ $group->name }}" role="button" aria-label="Perbesar foto {{ $group->name }}" @endif>
+                                    @if ($thumb)
+                                        <x-photo :path="$thumb" :alt="$group->name" sizes="96px" class="h-full w-full object-cover" />
                                     @else
                                         <span class="flex h-full w-full items-center justify-center text-brand-300" aria-hidden="true">
                                             <svg class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/></svg>

@@ -44,11 +44,15 @@
     </div>
 
     {{-- Menu seluler --}}
-    <div id="mobile-menu" class="hidden bg-brand-900 px-5 pb-8 pt-4 xl:hidden">
-        @foreach (array_merge(config('muphus.nav'), [['Kontak', '/kontak']]) as [$label, $path])
-            <a href="{{ $path }}" class="t-h3 block border-b border-white/15 py-3 text-brand-50">{{ $label }}</a>
-        @endforeach
-        <a href="https://wa.me/{{ config('muphus.contact.whatsapp') }}" target="_blank" rel="noopener noreferrer"
-           class="t-button mt-6 flex items-center justify-center bg-brand-600 px-6 py-4 text-white">Chat WhatsApp</a>
+    <div id="mobile-menu" class="grid bg-brand-900 xl:hidden">
+        <div class="min-h-0 overflow-hidden">
+            <div class="px-5 pb-8 pt-4 md:px-8">
+                @foreach (array_merge(config('muphus.nav'), [['Kontak', '/kontak']]) as $i => [$label, $path])
+                    <a href="{{ $path }}" style="--i: {{ $i }}" class="menu-item t-h3 block border-b border-white/15 py-3 text-brand-50">{{ $label }}</a>
+                @endforeach
+                <a href="https://wa.me/{{ config('muphus.contact.whatsapp') }}" target="_blank" rel="noopener noreferrer" style="--i: {{ count(config('muphus.nav')) + 1 }}"
+                   class="menu-item t-button mt-6 flex items-center justify-center bg-brand-600 px-6 py-4 text-white">Chat WhatsApp</a>
+            </div>
+        </div>
     </div>
 </header>

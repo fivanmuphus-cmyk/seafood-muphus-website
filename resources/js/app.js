@@ -2,10 +2,20 @@
 const toggle = document.getElementById('menu-toggle');
 const menu = document.getElementById('mobile-menu');
 if (toggle && menu) {
-    toggle.addEventListener('click', () => {
-        const open = menu.classList.toggle('hidden') === false;
+    const setMenu = (open) => {
+        menu.classList.toggle('is-open', open);
         toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+    };
+
+    toggle.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
+    // Menutup menu: pilih tautan, tekan Esc, ketuk di luar menu, atau layar melebar ke desktop.
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+    document.addEventListener('click', (e) => {
+        if (menu.classList.contains('is-open') && !menu.contains(e.target) && !toggle.contains(e.target)) setMenu(false);
     });
+    window.matchMedia('(min-width: 1280px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
 }
 
 // Label nama cabang di samping pin peta (klik = petunjuk arah)
@@ -294,7 +304,7 @@ document.querySelectorAll('[data-faq]').forEach((list) => {
 
 // Halaman Menu: saring kategori dan subkategori, kartu andalan, daftar lengkap
 document.querySelectorAll('[data-menu-page]').forEach((root) => {
-    const PAGE = 8;
+    const PAGE = 4; // kartu andalan: 4 di awal, tambah 4 tiap tombol ditekan
     const catChips = [...root.querySelectorAll('[data-cat]')];
     const subChips = [...root.querySelectorAll('[data-sub-filter]')];
     const subBar = root.querySelector('[data-sub-bar]');
@@ -309,6 +319,11 @@ document.querySelectorAll('[data-menu-page]').forEach((root) => {
     // Daftar lengkap: terbuka di layar lebar, tertutup (akordeon) di HP.
     const wide = window.matchMedia('(min-width: 1024px)').matches;
     root.querySelectorAll('[data-detail]').forEach((d) => { d.open = wide; });
+
+    // Foto kecil di daftar bisa diperbesar tanpa ikut membuka/menutup akordeon.
+    root.addEventListener('click', (e) => {
+        if (e.target.closest('summary [data-lightbox]')) e.preventDefault();
+    });
 
     const render = () => {
         subBar?.classList.toggle('hidden', cat !== 'seafood');

@@ -28,6 +28,10 @@ class MenuItemInfolist
                     ->label('Harga')
                     ->money('IDR', locale: 'id', decimalPlaces: 0)
                     ->placeholder('Tidak ditampilkan'),
+                TextEntry::make('platings.name')
+                    ->label('Menu plating')
+                    ->badge()
+                    ->placeholder('Belum ada'),
                 TextEntry::make('badge')
                     ->label('Label')
                     ->badge()
@@ -38,8 +42,10 @@ class MenuItemInfolist
                     ->columnSpanFull(),
             ]),
             Section::make('Tampilan di website')->columns(3)->schema([
-                IconEntry::make('is_active')->label('Tampil di halaman Menu')->boolean(),
-                IconEntry::make('show_on_home')->label('Tampil di Beranda')->boolean(),
+                IconEntry::make('is_active')->label('Aktif')->boolean(),
+                TextEntry::make('placements')->label('Tampil di')
+                    ->state(fn ($record) => $record->placements())
+                    ->badge(),
                 TextEntry::make('sort_order')->label('Urutan'),
             ]),
         ]);

@@ -8,6 +8,8 @@
 @section('content')
 @php
     $c = config('muphus.contact');
+    // Satuan (m²) ditampilkan lebih kecil supaya angka tetap muat di kolom sempit.
+    $statValue = fn ($v) => new \Illuminate\Support\HtmlString(preg_replace('/\s+(m²|m2)$/u', '<span class="ml-1 text-[.55em]">$1</span>', e((string) $v)));
     $land = [
         'area' => Site::text('partnership.land_area'),
         'width' => Site::text('partnership.land_width'),
@@ -33,32 +35,32 @@
             <h2 class="t-h2 max-w-[588px]">{{ Site::em('partnership.intro_title', 'text-brand-600') }}</h2>
             <p class="t-body-lg mt-6 max-w-[588px] text-ink-600">{{ Site::text('partnership.intro_text') }}</p>
 
-            <dl class="mt-12 grid max-w-[588px] grid-cols-3 border-b border-line">
+            <dl class="mt-10 grid max-w-[588px] border-b border-line sm:mt-12 sm:grid-cols-3">
                 @foreach ([
                     [$branchCount, Site::text('partnership.stat_1_label')],
                     [$land['area'], Site::text('partnership.stat_2_label')],
                     [Site::text('partnership.stat_3_value'), Site::text('partnership.stat_3_label')],
                 ] as $n => [$value, $label])
-                    <div @class(['py-6 pr-3', 'border-l border-line pl-5' => $n > 0])>
-                        <dt class="whitespace-nowrap font-serif text-[34px] leading-[40px] text-brand-600 lg:text-[40px] lg:leading-[44px]">{{ $value }}</dt>
-                        <dd class="t-body mt-3 text-ink-600">{{ $label }}</dd>
+                    <div @class(['grid grid-cols-[132px_1fr] items-baseline gap-4 py-4 sm:block sm:py-6 sm:pr-3', 'border-t border-line sm:border-l sm:border-t-0 sm:pl-5' => $n > 0])>
+                        <dt class="whitespace-nowrap font-serif text-[30px] leading-[36px] text-brand-600 sm:text-[34px] sm:leading-[40px] xl:text-[40px] xl:leading-[44px]">{{ $statValue($value) }}</dt>
+                        <dd class="t-body text-ink-600 sm:mt-3">{{ $label }}</dd>
                     </div>
                 @endforeach
             </dl>
 
-            <div class="mt-12 flex flex-wrap items-center gap-x-14 gap-y-5">
-                <x-button :href="$wa" target="_blank" rel="noopener noreferrer">{{ Site::text('partnership.wa_label') }}</x-button>
+            <div class="mt-10 flex flex-col items-start gap-5 sm:mt-12 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-14">
+                <x-button :href="$wa" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto">{{ Site::text('partnership.wa_label') }}</x-button>
                 <a href="#lahan" class="t-button border-b border-brand-600 pb-1 text-brand-600">{{ Site::text('partnership.land_link_label') }}</a>
             </div>
         </div>
 
         <div class="lg:col-span-6">
-            <div class="aspect-[4/3] overflow-hidden border border-line lg:aspect-[11/10]">
+            <div class="overflow-hidden border border-line lg:aspect-[11/10]">
                 @if ($main = $img('img_main', 'kemitraan.jpg'))
                     @if (str_ends_with($main, '.jpg'))
-                        <img src="{{ asset('images/' . $main) }}" alt="Outlet Seafood Muphus" loading="lazy" class="h-full w-full object-cover">
+                        <img src="{{ asset('images/' . $main) }}" alt="Outlet Seafood Muphus" loading="lazy" class="h-auto w-full lg:h-full lg:object-cover">
                     @else
-                        <x-photo :path="$main" alt="Outlet Seafood Muphus" sizes="(min-width:1024px) 588px, 100vw" class="h-full w-full object-cover" />
+                        <x-photo :path="$main" alt="Outlet Seafood Muphus" sizes="(min-width:1024px) 588px, 100vw" class="h-auto w-full lg:h-full lg:object-cover" />
                     @endif
                 @endif
             </div>
@@ -83,7 +85,7 @@
                     ['Lebar jalan', $land['road']],
                     ['Status lahan', $land['status']],
                 ] as [$label, $value])
-                    <div class="grid grid-cols-[140px_1fr] items-baseline gap-4 border-t border-line py-5">
+                    <div class="grid grid-cols-[104px_1fr] items-baseline gap-3 border-t border-line py-4 sm:grid-cols-[140px_1fr] sm:gap-4 sm:py-5">
                         <dt class="t-eyebrow text-brand-600">{{ $label }}</dt>
                         <dd class="t-h4 text-ink-900">{{ $value }}</dd>
                     </div>

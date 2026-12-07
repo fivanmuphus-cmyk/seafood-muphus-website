@@ -34,6 +34,18 @@ class MenuItemResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    /**
+     * Daftar admin hanya berisi menu induk. Menu plating diatur di dalam menu induknya.
+     * Satu pengecualian: plating lama yang belum terhubung ke menu induk, supaya tetap bisa dihubungkan.
+     */
+    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return parent::getEloquentQuery()->where(function ($query) {
+            $query->where('kind', MenuItem::KIND_INDUK)
+                ->orWhere(fn ($orphan) => $orphan->where('kind', MenuItem::KIND_PLATING)->whereNull('parent_id'));
+        });
+    }
+
     public static function form(Schema $schema): Schema
     {
         return MenuItemForm::configure($schema);

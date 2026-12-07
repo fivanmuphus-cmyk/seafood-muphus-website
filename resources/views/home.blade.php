@@ -8,6 +8,8 @@
 @section('content')
 @php
     $stats = config('muphus.stats');
+    // Satuan (m²) ditampilkan lebih kecil supaya angka tetap muat di kolom sempit.
+    $statValue = fn ($v) => new \Illuminate\Support\HtmlString(preg_replace('/\s+(m²|m2)$/u', '<span class="ml-1 text-[.55em]">$1</span>', e((string) $v)));
     $heroBanner = \App\Models\PageBanner::query()->where('page', 'beranda')->first();
     $heroImage = $heroBanner?->image_path
         ? asset('storage/' . $heroBanner->image_path)
@@ -224,31 +226,31 @@
                 {{ Site::text('home.partner_text') }}
             </p>
 
-            <dl class="mt-12 grid max-w-[588px] grid-cols-3 border-b border-line">
+            <dl class="mt-10 grid max-w-[588px] border-b border-line sm:mt-12 sm:grid-cols-3">
                 @foreach ([
                     [$branchCount, Site::text('home.partner_stat_1')],
                     [$stats['target_outlets'], str_replace('{tahun}', (string) ($stats['target_year'] ?? 2026), Site::text('home.partner_stat_2'))],
                     [$stats['min_land'], Site::text('home.partner_stat_3')],
                 ] as $n => [$value, $label])
-                    <div @class(['py-6 pr-3', 'border-l border-line pl-5' => $n > 0])>
-                        <dt class="whitespace-nowrap font-serif text-[34px] leading-[40px] text-brand-600 lg:text-[40px] lg:leading-[44px]">{{ $value }}</dt>
-                        <dd class="t-body mt-3 text-ink-600">{{ $label }}</dd>
+                    <div @class(['grid grid-cols-[132px_1fr] items-baseline gap-4 py-4 sm:block sm:py-6 sm:pr-3', 'border-t border-line sm:border-l sm:border-t-0 sm:pl-5' => $n > 0])>
+                        <dt class="whitespace-nowrap font-serif text-[30px] leading-[36px] text-brand-600 sm:text-[34px] sm:leading-[40px] xl:text-[40px] xl:leading-[44px]">{{ $statValue($value) }}</dt>
+                        <dd class="t-body text-ink-600 sm:mt-3">{{ $label }}</dd>
                     </div>
                 @endforeach
             </dl>
 
-            <div class="mt-12 flex flex-wrap items-center gap-x-14 gap-y-5">
-                <x-button :href="$partnerWa" target="_blank" rel="noopener noreferrer">{{ Site::text('home.partner_wa_label') }}</x-button>
+            <div class="mt-10 flex flex-col items-start gap-5 sm:mt-12 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-14">
+                <x-button :href="$partnerWa" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto">{{ Site::text('home.partner_wa_label') }}</x-button>
                 <a href="/kemitraan" class="t-button border-b border-brand-600 pb-1 text-brand-600">{{ Site::text('home.partner_link_label') }}</a>
             </div>
         </div>
 
         <div class="lg:col-span-6">
-            <div class="aspect-[4/3] overflow-hidden border border-line lg:aspect-[11/10]">
+            <div class="overflow-hidden border border-line lg:aspect-[11/10]">
                 @if ($partnerImage)
-                    <x-photo :path="$partnerImage" alt="Outlet Seafood Muphus" sizes="(min-width:1024px) 588px, 100vw" class="h-full w-full object-cover" />
+                    <x-photo :path="$partnerImage" alt="Outlet Seafood Muphus" sizes="(min-width:1024px) 588px, 100vw" class="h-auto w-full lg:h-full lg:object-cover" />
                 @elseif (file_exists(public_path('images/kemitraan.jpg')))
-                    <img src="{{ asset('images/kemitraan.jpg') }}" alt="Outlet Seafood Muphus" loading="lazy" class="h-full w-full object-cover">
+                    <img src="{{ asset('images/kemitraan.jpg') }}" alt="Outlet Seafood Muphus" loading="lazy" class="h-auto w-full lg:h-full lg:object-cover">
                 @endif
             </div>
         </div>
